@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.A50HwControl" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#FF0A0D12</item>
+        <item name="android:navigationBarColor">#FF0A0D12</item>
+    </style>
+</resources>

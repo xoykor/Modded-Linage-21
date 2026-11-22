@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Trilhas / Pinos de contato superiores e inferiores do encapsulamento -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="
+            M37,23h3v8h-3z M45,23h3v8h-3z M52.5,23h3v8h-3z M60,23h3v8h-3z M68,23h3v8h-3z
+            M37,77h3v8h-3z M45,77h3v8h-3z M52.5,77h3v8h-3z M60,77h3v8h-3z M68,77h3v8h-3z" />
+
+    <!-- Trilhas / Pinos de contato laterais (esquerda e direita) -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="
+            M23,37h8v3h-8z M23,45h8v3h-8z M23,52.5h8v3h-8z M23,60h8v3h-8z M23,68h8v3h-8z
+            M77,37h8v3h-8z M77,45h8v3h-8z M77,52.5h8v3h-8z M77,60h8v3h-8z M77,68h8v3h-8z" />
+
+    <!-- Substrato do processador (Interposer BGA) -->
+    <path
+        android:fillColor="#1E293B"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.8"
+        android:pathData="M34,30h40c2.2,0 4,1.8 4,4v40c0,2.2 -1.8,4 -4,4h-40c-2.2,0 -4,-1.8 -4,-4v-40c0,-2.2 1.8,-4 4,-4z" />
+
+    <!-- Chanfro dourado do Pino 1 (canto superior esquerdo) -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M32.5,32.5l4.5,0l-4.5,4.5z" />
+
+    <!-- Silicon Die central exposto (Exynos 9610 Floorplan) -->
+    <path
+        android:fillColor="#090D16"
+        android:strokeColor="#34D399"
+        android:strokeWidth="1.5"
+        android:pathData="M36,36h36v36h-36z" />
+
+    <!-- Cluster 1: 4 Big Cores Cortex-A73 no topo do Die (Ciano) -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="
+            M38.5,38.5h6.5v8.5h-6.5z
+            M46.5,38.5h6.5v8.5h-6.5z
+            M55.0,38.5h6.5v8.5h-6.5z
+            M63.0,38.5h6.5v8.5h-6.5z" />
+
+    <!-- Barramento L2 / Interconnect central no Die -->
+    <path
+        android:fillColor="#1E3A8A"
+        android:pathData="M38.5,49h31v4h-31z" />
+
+    <!-- Cluster 0: 4 Little Cores Cortex-A53 à esquerda inferior do Die (Verde Esmeralda) -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="
+            M38.5,55h6.5v6.5h-6.5z
+            M46.5,55h6.5v6.5h-6.5z
+            M38.5,63h6.5v6.5h-6.5z
+            M46.5,63h6.5v6.5h-6.5z" />
+
+    <!-- Blocos Mali-G72 GPU + NPU à direita inferior do Die (Âmbar / Violeta) -->
+    <path
+        android:fillColor="#818CF8"
+        android:pathData="
+            M55.0,55h14.5v6.5h-14.5z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="
+            M55.0,63h14.5v6.5h-14.5z" />
+
+    <!-- Micro-grade interna simulando litografia do silício -->
+    <path
+        android:strokeColor="#090D16"
+        android:strokeWidth="0.7"
+        android:pathData="
+            M41.7,38.5v8.5 M49.7,38.5v8.5 M58.2,38.5v8.5 M66.2,38.5v8.5
+            M60.0,55v14.5 M64.8,55v14.5" />
+</vector>
