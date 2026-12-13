@@ -100,7 +100,15 @@ class HardwareRepository(private val context: Context) {
         val util = readInt("$MALI_BASE/utilization") ?: 0
         val minLock = readInt("$MALI_BASE/dvfs_min_lock") ?: (freqs.firstOrNull() ?: 260000)
         val maxLock = readInt("$MALI_BASE/dvfs_max_lock") ?: (freqs.lastOrNull() ?: 1053000)
-        val govRaw = readString("$MALI_BASE/dvfs_governor")?.trim() ?: "default"
+        val govRaw = readString("$MALI_BASE/dvfs_governor")?.trim().orEmpty()
+        val currentGov = govRaw.lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.startsWith("[Current Governor]", ignoreCase = true) }
+            ?.substringAfter("]")
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: govRaw.lineSequence().firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+            ?: "default"
 
         return GpuState(
             name = "Mali-G72 MP3",
@@ -109,7 +117,7 @@ class HardwareRepository(private val context: Context) {
             minLockKhz = if (minLock <= 0) (freqs.firstOrNull() ?: 260000) else minLock,
             maxLockKhz = if (maxLock <= 0) (freqs.lastOrNull() ?: 1053000) else maxLock,
             availableFreqsKhz = freqs,
-            currentGovernor = govRaw.lineSequence().firstOrNull()?.trim() ?: "default"
+            currentGovernor = currentGov
         )
     }
 
@@ -349,7 +357,15 @@ class HardwareRepository(private val context: Context) {
 
     fun setChargeLimitEnabled(enabled: Boolean): Boolean {
         val v = if (enabled) "1" else "0"
-        return writeSysfs("$BATTERY_BASE/store_mode", v)
+        val okStore = writeSysfs("$BATTERY_BASE/store_mode", v)
+        if (!enabled) {
+            val slate = readInt("$BATTERY_BASE/batt_slate_mode") ?: 0
+            if (slate == 1) {
+                val okSlate = writeSysfs("$BATTERY_BASE/batt_slate_mode", "0")
+                return okStore || okSlate
+            }
+        }
+        return okStore
     }
 
     private fun writeSysfs(path: String, value: String): Boolean {

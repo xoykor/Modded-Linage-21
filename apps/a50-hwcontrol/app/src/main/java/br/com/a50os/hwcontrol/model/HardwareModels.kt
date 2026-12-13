@@ -23,7 +23,7 @@ data class CpuClusterState(
     val currentMhz: Int get() = currentFreqKhz / 1000
     val minMhz: Int get() = minFreqKhz / 1000
     val maxMhz: Int get() = maxFreqKhz / 1000
-    val hwMaxMhz: Int get() = (availableFreqsKhz.maxOrNull() ?: maxFreqKhz).coerceAtLeast(1) / 1000
+    val hwMaxMhz: Int get() = ((availableFreqsKhz.maxOrNull() ?: maxFreqKhz) / 1000).coerceAtLeast(1)
 }
 
 data class GpuState(
@@ -36,7 +36,7 @@ data class GpuState(
     val currentGovernor: String = "default"
 ) {
     val currentMhz: Int get() = currentFreqKhz / 1000
-    val hwMaxMhz: Int get() = (availableFreqsKhz.maxOrNull() ?: 1053000) / 1000
+    val hwMaxMhz: Int get() = ((availableFreqsKhz.maxOrNull() ?: 1053000) / 1000).coerceAtLeast(1)
 }
 
 data class VoltageDomainState(

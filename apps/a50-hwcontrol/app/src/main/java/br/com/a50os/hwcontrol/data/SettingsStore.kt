@@ -39,7 +39,7 @@ class SettingsStore(context: Context) {
             .putString("cpu_${policyId}_gov", governor)
             .putInt("cpu_${policyId}_min", minKhz)
             .putInt("cpu_${policyId}_max", maxKhz)
-            .apply()
+            .commit()
     }
 
     fun getSavedCpuGovernor(policyId: Int): String? = prefs.getString("cpu_${policyId}_gov", null)

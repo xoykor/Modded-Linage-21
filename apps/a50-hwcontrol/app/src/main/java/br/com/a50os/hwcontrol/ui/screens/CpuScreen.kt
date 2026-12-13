@@ -253,14 +253,14 @@ private fun CpuClusterCard(
                 }
 
                 var draggingMin by remember { mutableStateOf(false) }
-                var minSliderVal by remember(curMinIdx) { mutableFloatStateOf(curMinIdx.toFloat()) }
-                val activeMinIdx = (if (draggingMin) minSliderVal else curMinIdx.toFloat())
-                    .roundToInt().coerceIn(0, freqs.lastIndex)
+                var minSliderVal by remember { mutableFloatStateOf(curMinIdx.toFloat()) }
+                val displayMin = if (draggingMin) minSliderVal else curMinIdx.toFloat()
+                val activeMinIdx = displayMin.roundToInt().coerceIn(0, freqs.lastIndex)
 
                 var draggingMax by remember { mutableStateOf(false) }
-                var maxSliderVal by remember(curMaxIdx) { mutableFloatStateOf(curMaxIdx.toFloat()) }
-                val activeMaxIdx = (if (draggingMax) maxSliderVal else curMaxIdx.toFloat())
-                    .roundToInt().coerceIn(0, freqs.lastIndex)
+                var maxSliderVal by remember { mutableFloatStateOf(curMaxIdx.toFloat()) }
+                val displayMax = if (draggingMax) maxSliderVal else curMaxIdx.toFloat()
+                val activeMaxIdx = displayMax.roundToInt().coerceIn(0, freqs.lastIndex)
 
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
@@ -271,7 +271,7 @@ private fun CpuClusterCard(
                     Text("${freqs[activeMinIdx] / 1000} MHz", style = MaterialTheme.typography.labelSmall, color = TextPrimary)
                 }
                 Slider(
-                    value = if (draggingMin) minSliderVal else curMinIdx.toFloat(),
+                    value = displayMin,
                     onValueChange = { idx ->
                         draggingMin = true
                         minSliderVal = idx
@@ -295,7 +295,7 @@ private fun CpuClusterCard(
                     Text("${freqs[activeMaxIdx] / 1000} MHz", style = MaterialTheme.typography.labelSmall, color = TextPrimary)
                 }
                 Slider(
-                    value = if (draggingMax) maxSliderVal else curMaxIdx.toFloat(),
+                    value = displayMax,
                     onValueChange = { idx ->
                         draggingMax = true
                         maxSliderVal = idx
