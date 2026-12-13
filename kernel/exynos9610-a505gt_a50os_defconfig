@@ -5784,11 +5784,13 @@ CONFIG_FPSIMD_CORRUPTION_DETECT=y
 CONFIG_LOCALVERSION="-A50OS-UV"
 # CONFIG_LOCALVERSION_AUTO is not set
 
-# Extra CPU Governors (keep SCHEDUTIL as stock default for guaranteed stability)
+# Extra CPU Governors (keep SCHEDUTIL as stock default for guaranteed stability;
+# ONDEMAND and CONSERVATIVE are disabled because Samsung Exynos 9610 schedutil
+# helpers dereference policy->governor_data without checking the active governor)
 CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y
 CONFIG_CPU_FREQ_GOV_POWERSAVE=y
-CONFIG_CPU_FREQ_GOV_CONSERVATIVE=y
-CONFIG_CPU_FREQ_GOV_ONDEMAND=y
+# CONFIG_CPU_FREQ_GOV_CONSERVATIVE is not set
+# CONFIG_CPU_FREQ_GOV_ONDEMAND is not set
 
 # Performance networking & compression (standard Linux 4.14, zero ABI risk)
 CONFIG_TCP_CONG_ADVANCED=y

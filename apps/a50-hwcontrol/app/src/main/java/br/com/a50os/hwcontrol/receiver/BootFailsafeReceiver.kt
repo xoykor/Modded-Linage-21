@@ -55,7 +55,8 @@ class BootFailsafeReceiver : BroadcastReceiver() {
 
                         listOf(0, 4).forEach { policyId ->
                             store.getSavedCpuGovernor(policyId)?.let { gov ->
-                                repo.setCpuGovernor(policyId, gov)
+                                val safeGov = if (gov in HardwareRepository.UNSAFE_EXYNOS_GOVERNORS) "schedutil" else gov
+                                repo.setCpuGovernor(policyId, safeGov)
                             }
                             val min = store.getSavedCpuMin(policyId)
                             val max = store.getSavedCpuMax(policyId)

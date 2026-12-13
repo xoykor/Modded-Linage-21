@@ -28,6 +28,10 @@ class HardwareRepository(private val context: Context) {
         private const val BATTERY_BASE = "/sys/class/power_supply/battery"
         private const val EXYNOS_UV_BASE = "/sys/kernel/exynos_uv"
         private const val DESIGN_CAPACITY_MAH = 4000 // EB-BA505 (Galaxy A50)
+
+        // Governors baseados em cpufreq_governor (DBS) causam type-confusion no helper
+        // proprietario de schedutil do kernel Samsung Exynos 9610 (policy->governor_data != NULL).
+        val UNSAFE_EXYNOS_GOVERNORS = setOf("ondemand", "conservative")
     }
 
     private var cachedSuAvailable: Boolean? = null
@@ -60,7 +64,8 @@ class HardwareRepository(private val context: Context) {
         val availableGovs = readString("$policyDir/scaling_available_governors")
             ?.trim()
             ?.split(Regex("\\s+"))
-            ?.filter { it.isNotBlank() }
+            ?.filter { it.isNotBlank() && it !in UNSAFE_EXYNOS_GOVERNORS }
+            ?.ifEmpty { listOf("schedutil", "performance") }
             ?: listOf("schedutil", "performance")
 
         val curFreq = readInt("$policyDir/scaling_cur_freq")
@@ -299,7 +304,8 @@ class HardwareRepository(private val context: Context) {
     // --- Operacoes de Escrita ---
 
     fun setCpuGovernor(policyId: Int, governor: String): Boolean {
-        return writeSysfs("$CPUFREQ_BASE/policy$policyId/scaling_governor", governor)
+        if (governor.trim() in UNSAFE_EXYNOS_GOVERNORS) return false
+        return writeSysfs("$CPUFREQ_BASE/policy$policyId/scaling_governor", governor.trim())
     }
 
     fun setCpuFreqLimits(policyId: Int, minKhz: Int, maxKhz: Int): Boolean {

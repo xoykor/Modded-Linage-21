@@ -12,8 +12,8 @@ android {
         applicationId = "br.com.a50os.hwcontrol"
         minSdk = 30
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0-a50"
+        versionCode = 3
+        versionName = "1.1.1-a50"
     }
 
     buildTypes {
