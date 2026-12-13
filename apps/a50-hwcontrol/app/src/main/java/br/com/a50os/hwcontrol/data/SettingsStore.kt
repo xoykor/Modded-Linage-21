@@ -1,17 +1,24 @@
 package br.com.a50os.hwcontrol.data
 
+import android.annotation.SuppressLint
 import android.content.Context
 
+@SuppressLint("ApplySharedPref")
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("a50_hwcontrol_prefs", Context.MODE_PRIVATE)
 
     var applyOnBoot: Boolean
         get() = prefs.getBoolean("apply_on_boot", false)
-        set(value) = prefs.edit().putBoolean("apply_on_boot", value).apply()
+        set(value) {
+            prefs.edit().putBoolean("apply_on_boot", value).commit()
+        }
 
     var bootFailsafeTripped: Boolean
         get() = prefs.getBoolean("boot_failsafe_tripped", false)
-        set(value) = prefs.edit().putBoolean("boot_failsafe_tripped", value).apply()
+        set(value) {
+            // commit() sincrono garante gravacao imediata em disco antes de mexer nas voltagens
+            prefs.edit().putBoolean("boot_failsafe_tripped", value).commit()
+        }
 
     fun getSavedVoltageOffsets(): Map<String, Int> = mapOf(
         "cpu_cl0" to prefs.getInt("uv_cpu_cl0", 0),
@@ -24,7 +31,7 @@ class SettingsStore(context: Context) {
             offsets.forEach { (domain, mv) ->
                 putInt("uv_$domain", mv.coerceIn(-100, 25))
             }
-        }.apply()
+        }.commit()
     }
 
     fun saveCpuPolicy(policyId: Int, governor: String, minKhz: Int, maxKhz: Int) {

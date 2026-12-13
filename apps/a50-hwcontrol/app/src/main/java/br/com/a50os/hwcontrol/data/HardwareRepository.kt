@@ -118,16 +118,21 @@ class HardwareRepository(private val context: Context) {
         return domains.map { (id, title, baseSubtitle) ->
             val node = File("$EXYNOS_UV_BASE/$id")
             val available = node.exists()
-            val kernelMv = if (available) {
-                readInt(node.absolutePath)?.let { raw ->
-                    // Se o kernel retornar em uV (ex: -50000), converte para mV
-                    if (abs(raw) > 500) raw / 1000 else raw
-                }
-            } else {
-                null
+            val kernelRawUv = if (available) readInt(node.absolutePath) else null
+            val kernelMvRounded = kernelRawUv?.let { raw ->
+                if (abs(raw) > 500) (raw / 1000.0).roundToInt() else raw
             }
-            val selectedMv = pendingOffsets[id] ?: kernelMv ?: 0
-            val activeTag = if (kernelMv != null) " • Ativo no kernel: ${if (kernelMv > 0) "+$kernelMv" else "$kernelMv"} mV" else ""
+            val selectedMv = pendingOffsets[id] ?: kernelMvRounded ?: 0
+            val activeTag = kernelRawUv?.let { raw ->
+                val exactMv = if (abs(raw) > 500) raw / 1000.0 else raw.toDouble()
+                val formatted = when {
+                    abs(exactMv - exactMv.roundToInt()) < 0.01 -> "${exactMv.roundToInt()}"
+                    abs(exactMv * 10 - (exactMv * 10).roundToInt()) < 0.01 -> String.format(java.util.Locale.US, "%.1f", exactMv)
+                    else -> String.format(java.util.Locale.US, "%.2f", exactMv)
+                }
+                val prefix = if (exactMv > 0.0) "+" else ""
+                " • Ativo no kernel: $prefix$formatted mV"
+            } ?: ""
             VoltageDomainState(
                 domainId = id,
                 title = title,
@@ -298,15 +303,34 @@ class HardwareRepository(private val context: Context) {
     }
 
     fun setCpuFreqLimits(policyId: Int, minKhz: Int, maxKhz: Int): Boolean {
-        val okMax = writeSysfs("$CPUFREQ_BASE/policy$policyId/scaling_max_freq", maxKhz.toString())
-        val okMin = writeSysfs("$CPUFREQ_BASE/policy$policyId/scaling_min_freq", minKhz.toString())
-        return okMax && okMin
+        val safeMin = minKhz.coerceAtMost(maxKhz)
+        val safeMax = maxKhz.coerceAtLeast(minKhz)
+        val curMin = readInt("$CPUFREQ_BASE/policy$policyId/scaling_min_freq") ?: 0
+        // No cpufreq do Linux, se o novo maximo for menor que o minimo atual, reduz min antes de reduzir max
+        return if (safeMax < curMin) {
+            val okMin = writeSysfs("$CPUFREQ_BASE/policy$policyId/scaling_min_freq", safeMin.toString())
+            val okMax = writeSysfs("$CPUFREQ_BASE/policy$policyId/scaling_max_freq", safeMax.toString())
+            okMin && okMax
+        } else {
+            val okMax = writeSysfs("$CPUFREQ_BASE/policy$policyId/scaling_max_freq", safeMax.toString())
+            val okMin = writeSysfs("$CPUFREQ_BASE/policy$policyId/scaling_min_freq", safeMin.toString())
+            okMax && okMin
+        }
     }
 
     fun setGpuFreqLimits(minKhz: Int, maxKhz: Int): Boolean {
-        val okMax = writeSysfs("$MALI_BASE/dvfs_max_lock", maxKhz.toString())
-        val okMin = writeSysfs("$MALI_BASE/dvfs_min_lock", minKhz.toString())
-        return okMax && okMin
+        val safeMin = minKhz.coerceAtMost(maxKhz)
+        val safeMax = maxKhz.coerceAtLeast(minKhz)
+        val curMin = readInt("$MALI_BASE/dvfs_min_lock") ?: 0
+        return if (safeMax < curMin) {
+            val okMin = writeSysfs("$MALI_BASE/dvfs_min_lock", safeMin.toString())
+            val okMax = writeSysfs("$MALI_BASE/dvfs_max_lock", safeMax.toString())
+            okMin && okMax
+        } else {
+            val okMax = writeSysfs("$MALI_BASE/dvfs_max_lock", safeMax.toString())
+            val okMin = writeSysfs("$MALI_BASE/dvfs_min_lock", safeMin.toString())
+            okMax && okMin
+        }
     }
 
     fun setVoltageOffsetMv(domainId: String, offsetMv: Int): Boolean {

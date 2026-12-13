@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <application
         android:allowBackup="false"
@@ -21,12 +23,24 @@
             </intent-filter>
         </activity>
 
+        <service
+            android:name=".service.HwSafetyService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Reverts temporary undervolt test offsets after 30 seconds even if UI is closed." />
+        </service>
+
         <receiver
             android:name=".receiver.BootFailsafeReceiver"
             android:enabled="true"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="br.com.a50os.hwcontrol.action.BOOT_APPLY_STEP" />
+                <action android:name="br.com.a50os.hwcontrol.action.BOOT_CLEAR_FAILSAFE" />
             </intent-filter>
         </receiver>
     </application>

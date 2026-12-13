@@ -26,6 +26,11 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -238,7 +243,7 @@ private fun CpuClusterCard(
                 }
             }
 
-            // Sliders de frequencia minima e maxima
+            // Sliders de frequencia minima e maxima (com estado local suave ao arrastar)
             if (cluster.availableFreqsKhz.size >= 2) {
                 val freqs = cluster.availableFreqsKhz
                 val maxIdx = (freqs.size - 1).toFloat()
@@ -247,18 +252,33 @@ private fun CpuClusterCard(
                     if (it < 0) freqs.lastIndex else it
                 }
 
+                var draggingMin by remember { mutableStateOf(false) }
+                var minSliderVal by remember(curMinIdx) { mutableFloatStateOf(curMinIdx.toFloat()) }
+                val activeMinIdx = (if (draggingMin) minSliderVal else curMinIdx.toFloat())
+                    .roundToInt().coerceIn(0, freqs.lastIndex)
+
+                var draggingMax by remember { mutableStateOf(false) }
+                var maxSliderVal by remember(curMaxIdx) { mutableFloatStateOf(curMaxIdx.toFloat()) }
+                val activeMaxIdx = (if (draggingMax) maxSliderVal else curMaxIdx.toFloat())
+                    .roundToInt().coerceIn(0, freqs.lastIndex)
+
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("Clock Mínimo", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                    Text("${cluster.minMhz} MHz", style = MaterialTheme.typography.labelSmall, color = TextPrimary)
+                    Text("${freqs[activeMinIdx] / 1000} MHz", style = MaterialTheme.typography.labelSmall, color = TextPrimary)
                 }
                 Slider(
-                    value = curMinIdx.toFloat(),
+                    value = if (draggingMin) minSliderVal else curMinIdx.toFloat(),
                     onValueChange = { idx ->
-                        val chosen = freqs[idx.roundToInt().coerceIn(0, freqs.lastIndex)]
+                        draggingMin = true
+                        minSliderVal = idx
+                    },
+                    onValueChangeFinished = {
+                        draggingMin = false
+                        val chosen = freqs[minSliderVal.roundToInt().coerceIn(0, freqs.lastIndex)]
                         onSetFreqLimits(chosen, cluster.maxFreqKhz.coerceAtLeast(chosen))
                     },
                     valueRange = 0f..maxIdx,
@@ -272,12 +292,17 @@ private fun CpuClusterCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("Clock Máximo", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                    Text("${cluster.maxMhz} MHz", style = MaterialTheme.typography.labelSmall, color = TextPrimary)
+                    Text("${freqs[activeMaxIdx] / 1000} MHz", style = MaterialTheme.typography.labelSmall, color = TextPrimary)
                 }
                 Slider(
-                    value = curMaxIdx.toFloat(),
+                    value = if (draggingMax) maxSliderVal else curMaxIdx.toFloat(),
                     onValueChange = { idx ->
-                        val chosen = freqs[idx.roundToInt().coerceIn(0, freqs.lastIndex)]
+                        draggingMax = true
+                        maxSliderVal = idx
+                    },
+                    onValueChangeFinished = {
+                        draggingMax = false
+                        val chosen = freqs[maxSliderVal.roundToInt().coerceIn(0, freqs.lastIndex)]
                         onSetFreqLimits(cluster.minFreqKhz.coerceAtMost(chosen), chosen)
                     },
                     valueRange = 0f..maxIdx,

@@ -151,6 +151,7 @@ fun UndervoltScreen(
                             onChangeOffset("cpu_cl1", -25)
                             onChangeOffset("gpu", -20)
                         },
+                        enabled = !state.testSession.active,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -162,6 +163,7 @@ fun UndervoltScreen(
                             onChangeOffset("cpu_cl1", -35)
                             onChangeOffset("gpu", -25)
                         },
+                        enabled = !state.testSession.active,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -173,6 +175,7 @@ fun UndervoltScreen(
                             onChangeOffset("cpu_cl1", -50)
                             onChangeOffset("gpu", -35)
                         },
+                        enabled = !state.testSession.active,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -186,6 +189,7 @@ fun UndervoltScreen(
         state.voltageDomains.forEach { domain ->
             VoltageDomainCard(
                 domain = domain,
+                enabled = !state.testSession.active,
                 onChangeOffset = { mv -> onChangeOffset(domain.domainId, mv) }
             )
         }
@@ -250,6 +254,7 @@ fun UndervoltScreen(
 @Composable
 private fun VoltageDomainCard(
     domain: VoltageDomainState,
+    enabled: Boolean,
     onChangeOffset: (Int) -> Unit
 ) {
     val valueColor = when {
@@ -299,6 +304,7 @@ private fun VoltageDomainCard(
                     val stepped = (raw / 5f).roundToInt() * 5
                     onChangeOffset(stepped)
                 },
+                enabled = enabled,
                 valueRange = domain.minAllowedMv.toFloat()..domain.maxAllowedMv.toFloat(),
                 steps = ((domain.maxAllowedMv - domain.minAllowedMv) / 5) - 1,
                 colors = SliderDefaults.colors(
